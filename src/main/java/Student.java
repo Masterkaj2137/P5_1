@@ -24,20 +24,37 @@ public class Student {
     return Name + " " + Age + " " + BirthDate;
   }
 
-  public static Student Parse(String str) {
-    String[] data = str.split(" ");
-    if(data.length != 3) 
-      return new Student("ParseError", -1, "Unknown");
+    public static Student Parse(String str) {
+        String[] data = str.split(" ");
 
-    if(data.length == 2)
-      return new Student(data[0], Integer.parseInt(data[1]), "Unknown");
+        // Student, który został zapisany z 3 polami (Imię Wiek Unknown)
+        if(data.length == 3 && data[2].equals("Unknown")) {
+            try {
+                return new Student(data[0], Integer.parseInt(data[1]));
+            } catch (NumberFormatException e) {
+                 return new Student("ParseError", -1, "Unknown");
+            }
+        }
 
-    String birthDate = "";
-    for(int i = 2; i < data.length; i++) {
-      birthDate += data[i];
-      if(i < data.length - 1) birthDate += " ";
-    }
+        if(data.length >= 3) {
+            String name = data[0];
+            int age;
+            try {
+                age = Integer.parseInt(data[1]);
+            } catch (NumberFormatException e) {
+                 return new Student("ParseError", -1, "Unknown");
+            }
 
-    return new Student(data[0], Integer.parseInt(data[1]), birthDate);
+            StringBuilder birthDateBuilder = new StringBuilder();
+            for(int i = 2; i < data.length; i++) {
+                birthDateBuilder.append(data[i]);
+                if(i < data.length - 1) birthDateBuilder.append(" ");
+            }
+
+            return new Student(name, age, birthDateBuilder.toString());
+        }
+
+        return new Student("ParseError", -1, "Unknown");
+      }
   }
-}
+
